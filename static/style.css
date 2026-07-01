@@ -254,6 +254,35 @@ body {
   background: rgba(255, 255, 255, 0.07);
 }
 
+.dashboard-card {
+  background: rgba(255, 255, 255, 0.04);
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.dashboard-label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-bottom: 0.6rem;
+}
+
+.dashboard-value {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.chart-card {
+  min-height: 280px;
+}
+
+.chart-card canvas {
+  width: 100% !important;
+  height: 260px !important;
+}
+
 .insight-card {
   padding: 0.9rem 1rem;
   margin-bottom: 0.75rem;
@@ -269,4 +298,53 @@ body {
   .hero h1 {
     font-size: 2.2rem;
   }
+}
+
+/* Dashboard layout specifics */
+#leftSidebar .filters-container {
+  max-height: 60vh;
+  overflow: auto;
+  padding-right: 0.25rem;
+}
+
+.filters-group {
+  margin-bottom: 0.75rem;
+}
+.filters-group .filter-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.filter-values {
+  max-height: 160px;
+  overflow: auto;
+  margin-top: 0.4rem;
+}
+.filter-search {
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.02);
+  color: var(--text);
+}
+
+.chart-toolbar { gap: 0.5rem; }
+.chart-toolbar .btn { font-size: 0.75rem; }
+
+.skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+  border-radius: 0.6rem;
+  min-height: 48px;
+  animation: shimmer 1.2s infinite linear;
+}
+@keyframes shimmer { 0% { background-position: -200px 0 } 100% { background-position: 200px 0 } }
+
+/* Right sidebar */
+#rightSidebar { }
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+  #leftSidebar { order: 2; }
+  #rightSidebar { order: 3; }
+  main.col-lg-7 { order: 1; }
 }

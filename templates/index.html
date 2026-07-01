@@ -89,49 +89,154 @@
         </div>
       </section>
 
-      <section id="uploadSection" class="container py-5">
+      <section id="uploadSection" class="container py-4">
         <div class="row g-4">
-          <div class="col-lg-6">
-            <div class="glass-card p-4">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <div>
-                  <h3 class="h4 mb-1">Upload inventory data</h3>
-                  <p class="text-muted mb-0">Supported format: CSV files only.</p>
-                </div>
-                <span class="status-pill">Upload</span>
-              </div>
-              <form id="uploadForm" class="upload-form">
-                <label class="upload-zone" for="csvFile">
+          <div class="col-12">
+            <div class="glass-card p-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <form id="uploadForm" class="d-flex gap-3 align-items-center" style="flex:1;">
+                <label class="upload-zone mb-0" for="csvFile">
                   <input type="file" id="csvFile" name="file" accept=".csv" required />
                   <span class="upload-icon">⬆</span>
-                  <span class="upload-label">Drag and drop or click to select a CSV</span>
+                  <span class="upload-label">Drag & drop or click to select a CSV</span>
                 </label>
-                <button class="btn btn-primary rounded-pill mt-3" type="submit" id="uploadButton">Analyze dataset</button>
+                <button class="btn btn-primary rounded-pill" type="submit" id="uploadButton">Analyze dataset</button>
               </form>
-              <div id="uploadFeedback" class="mt-3"></div>
+              <div class="d-flex gap-2">
+                <button id="downloadExcel" class="btn btn-outline-light btn-sm">Download Excel</button>
+                <button id="downloadPDF" class="btn btn-outline-light btn-sm">Download PDF</button>
+              </div>
             </div>
           </div>
-          <div class="col-lg-6">
-            <div class="glass-card p-4">
-              <h3 class="h4 mb-3">Dataset overview</h3>
-              <div id="metaPanel" class="meta-grid">
-                <div class="meta-card">
-                  <span class="meta-label">Rows</span>
-                  <strong id="rowCount">0</strong>
+        </div>
+      </section>
+
+      <section id="dashboardSection" class="container-fluid py-4">
+        <div class="row g-3">
+          <aside class="col-lg-2" id="leftSidebar">
+            <div class="glass-card p-3 sticky-top">
+              <h6 class="mb-2">Dataset Info</h6>
+              <div class="mb-2 small text-muted">File: <strong id="fileName">None</strong></div>
+              <div class="meta-grid mb-3">
+                <div class="meta-card"><span class="meta-label">Rows</span><strong id="rowCount">0</strong></div>
+                <div class="meta-card"><span class="meta-label">Columns</span><strong id="columnCount">0</strong></div>
+              </div>
+              <hr />
+              <h6 class="mb-2">Filters</h6>
+              <div id="filtersContainer" class="filters-container"></div>
+              <div class="d-flex gap-2 mt-2">
+                <button id="applyFiltersBtn" class="btn btn-sm btn-primary">Apply</button>
+                <button id="clearFiltersBtn" class="btn btn-sm btn-outline-light">Clear</button>
+              </div>
+              <hr />
+              <div id="datasetSummary" class="mt-2"></div>
+              <div id="previewPanel" class="mt-3"></div>
+            </div>
+          </aside>
+
+          <main class="col-lg-7">
+            <div class="glass-card p-3">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h5 class="mb-0">Analytics</h5>
+                  <small class="text-muted">Interactive charts and KPIs</small>
                 </div>
-                <div class="meta-card">
-                  <span class="meta-label">Columns</span>
-                  <strong id="columnCount">0</strong>
-                </div>
-                <div class="meta-card">
-                  <span class="meta-label">File</span>
-                  <strong id="fileName">None</strong>
+                <div class="d-flex gap-2 align-items-center">
+                  <label class="small mb-0">Top N</label>
+                  <select id="topNSelect" class="form-select form-select-sm">
+                    <option value="5">Top 5</option>
+                    <option value="10" selected>Top 10</option>
+                    <option value="20">Top 20</option>
+                    <option value="all">All</option>
+                  </select>
+                  <label class="small mb-0">Sort</label>
+                  <select id="sortSelect" class="form-select form-select-sm">
+                    <option value="desc">Descending</option>
+                    <option value="asc">Ascending</option>
+                    <option value="alpha">Alphabetical</option>
+                  </select>
                 </div>
               </div>
-              <div id="insightsPanel" class="mt-4"></div>
-              <div id="previewPanel" class="mt-4 overflow-auto"></div>
+
+              <div id="dashboardCards" class="row g-3 mb-4"></div>
+
+              <div class="row g-3" id="chartsGrid">
+                <div class="col-md-6">
+                  <div class="glass-card p-3 chart-card">
+                    <div class="chart-toolbar d-flex justify-content-between mb-2">
+                      <div>
+                        <h6 class="mb-0">Category distribution</h6>
+                        <small class="text-muted" id="categorySubtitle"></small>
+                      </div>
+                      <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-light chart-download" data-target="categoryChart">PNG</button>
+                        <button class="btn btn-outline-light chart-zoom-reset" data-target="categoryChart">Reset</button>
+                        <button class="btn btn-outline-light chart-fullscreen" data-target="categoryChart">Full</button>
+                      </div>
+                    </div>
+                    <canvas id="categoryChart"></canvas>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="glass-card p-3 chart-card">
+                    <div class="chart-toolbar d-flex justify-content-between mb-2">
+                      <div>
+                        <h6 class="mb-0">Supplier distribution</h6>
+                        <small class="text-muted" id="supplierSubtitle"></small>
+                      </div>
+                      <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-light chart-download" data-target="supplierChart">PNG</button>
+                        <button class="btn btn-outline-light chart-zoom-reset" data-target="supplierChart">Reset</button>
+                        <button class="btn btn-outline-light chart-fullscreen" data-target="supplierChart">Full</button>
+                      </div>
+                    </div>
+                    <canvas id="supplierChart"></canvas>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="glass-card p-3 chart-card">
+                    <div class="chart-toolbar d-flex justify-content-between mb-2">
+                      <div>
+                        <h6 class="mb-0">Numeric histogram</h6>
+                        <small class="text-muted" id="numericSubtitle"></small>
+                      </div>
+                      <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-light chart-download" data-target="inventoryChart">PNG</button>
+                        <button class="btn btn-outline-light chart-zoom-reset" data-target="inventoryChart">Reset</button>
+                        <button class="btn btn-outline-light chart-fullscreen" data-target="inventoryChart">Full</button>
+                      </div>
+                    </div>
+                    <canvas id="inventoryChart"></canvas>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="glass-card p-3 chart-card">
+                    <div class="chart-toolbar d-flex justify-content-between mb-2">
+                      <div>
+                        <h6 class="mb-0">Top values</h6>
+                        <small class="text-muted" id="stockSubtitle"></small>
+                      </div>
+                      <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-light chart-download" data-target="stockChart">PNG</button>
+                        <button class="btn btn-outline-light chart-zoom-reset" data-target="stockChart">Reset</button>
+                        <button class="btn btn-outline-light chart-fullscreen" data-target="stockChart">Full</button>
+                      </div>
+                    </div>
+                    <canvas id="stockChart"></canvas>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
+          </main>
+
+          <aside class="col-lg-3" id="rightSidebar">
+            <div class="glass-card p-3 sticky-top">
+              <h6>AI Insights</h6>
+              <div id="aiPanel">Upload a dataset and apply filters to see insights.</div>
+            </div>
+          </aside>
         </div>
       </section>
 
@@ -172,6 +277,8 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
     <script src="{{ url_for('static', filename='script.js') }}"></script>
   </body>
 </html>

@@ -1,0 +1,16 @@
+Product_ID,Product_Name,Category,Supplier,Stock,Reorder_Level,Unit_Price,Warehouse
+P001,Laptop Pro 15,Electronics,Dell,45,20,85000,Warehouse A
+P002,Wireless Mouse,Accessories,Logitech,8,15,1200,Warehouse A
+P003,Mechanical Keyboard,Accessories,HP,18,10,3500,Warehouse B
+P004,27 Inch Monitor,Electronics,Samsung,12,10,18000,Warehouse A
+P005,USB-C Hub,Accessories,Anker,5,12,2500,Warehouse B
+P006,External SSD 1TB,Storage,SanDisk,30,15,9500,Warehouse A
+P007,Office Chair,Furniture,IKEA,6,8,7500,Warehouse C
+P008,Standing Desk,Furniture,IKEA,3,5,18000,Warehouse C
+P009,Printer Ink Black,Consumables,Canon,52,20,950,Warehouse B
+P010,Laser Printer,Electronics,Canon,4,6,22000,Warehouse B
+P011,Network Switch 24 Port,Networking,Cisco,15,8,12000,Warehouse A
+P012,Ethernet Cable 5m,Networking,D-Link,120,30,450,Warehouse A
+P013,Webcam HD,Accessories,Logitech,16,10,3200,Warehouse B
+P014,Noise Cancelling Headset,Accessories,Sony,9,12,8500,Warehouse A
+P015,Projector,Electronics,Epson,2,4,55000,Warehouse C
