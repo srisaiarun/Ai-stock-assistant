@@ -51,6 +51,7 @@ function setButtonLoading(button, isLoading, label = 'Send') {
 
 function resetDashboardState() {
   currentFilters = {};
+  currentAnalytics = null;
   if (uploadFeedback) uploadFeedback.innerHTML = '';
   if (fileName) fileName.textContent = 'None';
   if (rowCount) rowCount.textContent = '0';
@@ -434,7 +435,12 @@ document.getElementById('clearFiltersBtn')?.addEventListener('click', (e) => { c
 document.addEventListener('DOMContentLoaded', () => { attachToolbarActions(); });
 
 function downloadFile(path) {
-  window.open(path, '_blank');
+  const a = document.createElement('a');
+  a.href = path;
+  a.setAttribute('download', '');
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 }
 
 function appendMessage(role, content) {
@@ -482,7 +488,11 @@ uploadForm.addEventListener('submit', async (event) => {
     renderDashboardCards(data.analytics);
     renderCharts(data.analytics);
     attachToolbarActions();
-    applyFilters();
+    const aiPanelEl = document.getElementById('aiPanel');
+    if (aiPanelEl) {
+      aiPanelEl.innerHTML = '<div class="text-muted">Refreshing AI insights for the uploaded dataset...</div>';
+    }
+    await applyFilters();
     if (uploadFeedback) {
       uploadFeedback.innerHTML = '<div class="text-success">Dataset ready. You can now ask questions.</div>';
     }

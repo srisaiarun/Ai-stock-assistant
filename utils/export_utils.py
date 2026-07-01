@@ -1,6 +1,7 @@
 import csv
 import io
 import re
+import unicodedata
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
@@ -270,6 +271,12 @@ def analytics_to_markdown(analytics: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _to_pdf_safe_text(value: Any) -> str:
+    text = _safe_text(value)
+    normalized = unicodedata.normalize("NFKD", text)
+    return normalized.encode("latin-1", "replace").decode("latin-1")
+
+
 def _pdf_maybe_page_break(pdf: FPDF, line_height: float = 6) -> None:
     if pdf.get_y() > pdf.h - pdf.b_margin - line_height * 6:
         pdf.add_page()
@@ -277,15 +284,16 @@ def _pdf_maybe_page_break(pdf: FPDF, line_height: float = 6) -> None:
 
 def _pdf_write_label_value(pdf: FPDF, label: str, value: str, label_width: float = 45, line_height: float = 6) -> None:
     pdf.set_font("Helvetica", "B", 10)
-    pdf.cell(label_width, line_height, f"{label}:", border=0)
+    pdf.cell(label_width, line_height, _to_pdf_safe_text(label) + ":", border=0)
     pdf.set_font("Helvetica", "", 10)
-    pdf.multi_cell(pdf.w - pdf.r_margin - pdf.l_margin - label_width, line_height, value)
+    pdf.multi_cell(pdf.w - pdf.r_margin - pdf.l_margin - label_width, line_height, _to_pdf_safe_text(value))
 
 
 def _pdf_section_title(pdf: FPDF, title: str) -> None:
     _pdf_maybe_page_break(pdf, line_height=10)
     pdf.set_font("Helvetica", "B", 13)
-    pdf.multi_cell(0, 8, title)
+    width = pdf.w - pdf.l_margin - pdf.r_margin
+    pdf.multi_cell(width, 8, _to_pdf_safe_text(title))
     pdf.ln(1)
 
 
@@ -313,10 +321,12 @@ def analytics_to_pdf_bytes(analytics: Dict[str, Any]) -> bytes:
     pdf = FPDF(orientation="P", unit="mm", format="A4")
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
+    page_width = getattr(pdf, "epw", pdf.w - pdf.l_margin - pdf.r_margin)
+
     pdf.set_font("Helvetica", "B", 16)
-    pdf.multi_cell(0, 10, "AI Dataset Analytics Report")
+    pdf.multi_cell(page_width, 10, _to_pdf_safe_text("AI Dataset Analytics Report"))
     pdf.set_font("Helvetica", "", 10)
-    pdf.multi_cell(0, 6, f"Generated: {datetime.utcnow().isoformat(timespec='seconds')} UTC")
+    pdf.multi_cell(page_width, 6, _to_pdf_safe_text(f"Generated: {datetime.utcnow().isoformat(timespec='seconds')} UTC"))
     pdf.ln(2)
 
     summary = analytics.get("summary", {})
@@ -361,15 +371,19 @@ def analytics_to_pdf_bytes(analytics: Dict[str, Any]) -> bytes:
         _pdf_section_title(pdf, "Correlation Matrix")
         cor_df = _build_correlation_df(correlations)
         if not cor_df.empty:
+            width = pdf.w - pdf.l_margin - pdf.r_margin
             headers = ["Field"] + list(cor_df.columns)
             pdf.set_font("Helvetica", "B", 10)
-            pdf.multi_cell(0, 6, " | ".join(headers))
+            pdf.multi_cell(width, 6, _to_pdf_safe_text(" | ".join(headers)))
             pdf.set_font("Helvetica", "", 10)
             for index, row in cor_df.iterrows():
                 values = [str(index)] + [str(row[col]) for col in cor_df.columns]
-                pdf.multi_cell(0, 6, " | ".join(values))
+                pdf.multi_cell(width, 6, _to_pdf_safe_text(" | ".join(values)))
             pdf.ln(1)
 
     _pdf_render_sample_rows(pdf, summary.get("sample_rows", []))
 
-    return pdf.output(dest="S").encode("latin-1", "replace")
+    output = pdf.output(dest="S")
+    if isinstance(output, (bytes, bytearray)):
+        return bytes(output)
+    return output.encode("latin-1", "replace")

@@ -100,7 +100,7 @@ def create_app() -> Flask:
             session["chat_history"] = []
             session.modified = True
 
-            return jsonify(
+            response = jsonify(
                 {
                     "success": True,
                     "filename": os.path.basename(save_path),
@@ -113,6 +113,8 @@ def create_app() -> Flask:
                     "visualizations": visuals,
                 }
             )
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+            return response
 
         except pd.errors.EmptyDataError:
             return jsonify({"success": False, "error": "The uploaded file contains no data."}), 400
@@ -149,7 +151,7 @@ def create_app() -> Flask:
             analytics = compute_analytics(filtered)
             visuals = suggest_visualizations(analytics.get("summary", {}))
 
-            return jsonify({
+            response = jsonify({
                 "success": True,
                 "filters": filters,
                 "rows": int(len(filtered)),
@@ -157,6 +159,8 @@ def create_app() -> Flask:
                 "analytics": analytics,
                 "visualizations": visuals,
             })
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+            return response
 
         except Exception as exc:
             return jsonify({"error": f"Failed to compute filtered analytics: {exc}"}), 500
@@ -218,7 +222,9 @@ def create_app() -> Flask:
             history.append({"role": "assistant", "content": answer})
             session["chat_history"] = history
 
-            return jsonify({"answer": answer, "query_result": query_result})
+            response = jsonify({"answer": answer, "query_result": query_result})
+            response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+            return response
 
         except Exception as exc:
             return jsonify({"error": f"LLM is unavailable or the selected model is missing. Details: {exc}"}), 503
