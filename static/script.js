@@ -16,6 +16,8 @@ const toastContainer = document.getElementById('toastContainer');
 const dashboardCards = document.getElementById('dashboardCards');
 const downloadExcel = document.getElementById('downloadExcel');
 const downloadPDF = document.getElementById('downloadPDF');
+const downloadCSV = document.getElementById('downloadCSV');
+const downloadMarkdown = document.getElementById('downloadMarkdown');
 const categoryChartCanvas = document.getElementById('categoryChart');
 const supplierChartCanvas = document.getElementById('supplierChart');
 const warehouseChartCanvas = document.getElementById('warehouseChart');
@@ -45,6 +47,25 @@ function setButtonLoading(button, isLoading, label = 'Send') {
     button.disabled = false;
     button.innerHTML = label;
   }
+}
+
+function resetDashboardState() {
+  currentFilters = {};
+  if (uploadFeedback) uploadFeedback.innerHTML = '';
+  if (fileName) fileName.textContent = 'None';
+  if (rowCount) rowCount.textContent = '0';
+  if (columnCount) columnCount.textContent = '0';
+  if (heroRows) heroRows.textContent = '0';
+  if (heroCols) heroCols.textContent = '0';
+  if (previewPanel) previewPanel.innerHTML = '<p class="text-muted">Upload a CSV file to see a preview.</p>';
+  if (dashboardCards) dashboardCards.innerHTML = '';
+  const datasetSummary = document.getElementById('datasetSummary');
+  if (datasetSummary) datasetSummary.innerHTML = '';
+  const aiPanel = document.getElementById('aiPanel');
+  if (aiPanel) aiPanel.innerHTML = '<div class="text-muted">Preparing a fresh dataset...</div>';
+  const container = document.getElementById('filtersContainer');
+  if (container) container.innerHTML = '';
+  if (chatMessages) chatMessages.innerHTML = '';
 }
 
 function renderPreview(preview) {
@@ -429,9 +450,13 @@ function appendMessage(role, content) {
 
 uploadForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  resetDashboardState();
+  uploadedFilename = '';
   const formData = new FormData(uploadForm);
   setButtonLoading(uploadButton, true, 'Analyzing...');
-  uploadFeedback.innerHTML = '<div class="text-muted">Uploading and preparing insights...</div>';
+  if (uploadFeedback) {
+    uploadFeedback.innerHTML = '<div class="text-muted">Uploading and preparing insights...</div>';
+  }
 
   try {
     const response = await fetch('/upload', {
@@ -449,6 +474,7 @@ uploadForm.addEventListener('submit', async (event) => {
     fileName.textContent = data.filename;
     heroRows.textContent = data.rows;
     heroCols.textContent = data.columns;
+    uploadedFilename = data.filename;
     renderPreview(data.preview);
     currentAnalytics = data.analytics;
     populateFilters(data.analytics);
@@ -456,12 +482,15 @@ uploadForm.addEventListener('submit', async (event) => {
     renderDashboardCards(data.analytics);
     renderCharts(data.analytics);
     attachToolbarActions();
-    // initial insights for the uploaded dataset
     applyFilters();
-    uploadFeedback.innerHTML = '<div class="text-success">Dataset ready. You can now ask questions.</div>';
+    if (uploadFeedback) {
+      uploadFeedback.innerHTML = '<div class="text-success">Dataset ready. You can now ask questions.</div>';
+    }
     showToast('Dataset uploaded successfully.', 'success');
   } catch (error) {
-    uploadFeedback.innerHTML = `<div class="text-danger">${error.message}</div>`;
+    if (uploadFeedback) {
+      uploadFeedback.innerHTML = `<div class="text-danger">${error.message}</div>`;
+    }
     showToast(error.message, 'error');
   } finally {
     setButtonLoading(uploadButton, false, 'Analyze dataset');
@@ -470,6 +499,8 @@ uploadForm.addEventListener('submit', async (event) => {
 
 downloadExcel?.addEventListener('click', () => downloadFile('/export/excel'));
 downloadPDF?.addEventListener('click', () => downloadFile('/export/pdf'));
+downloadCSV?.addEventListener('click', () => downloadFile('/export/csv'));
+downloadMarkdown?.addEventListener('click', () => downloadFile('/export/markdown'));
 
 chatForm.addEventListener('submit', async (event) => {
   event.preventDefault();

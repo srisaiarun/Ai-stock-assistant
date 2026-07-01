@@ -19,7 +19,12 @@ from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import secure_filename
 
 from utils.analytics import compute_analytics
-from utils.export_utils import analytics_to_excel_bytes, analytics_to_pdf_bytes
+from utils.export_utils import (
+    analytics_to_excel_bytes,
+    analytics_to_pdf_bytes,
+    analytics_to_csv,
+    analytics_to_markdown,
+)
 from utils.llm import ask_llm
 from utils.visualization import suggest_visualizations
 from utils.query_planner import plan_query, execute_plan
@@ -93,6 +98,7 @@ def create_app() -> Flask:
             session["uploaded_file"] = save_path
             session["uploaded_filename"] = os.path.basename(save_path)
             session["chat_history"] = []
+            session.modified = True
 
             return jsonify(
                 {
@@ -238,7 +244,7 @@ def create_app() -> Flask:
                 BytesIO(excel_bytes),
                 mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 as_attachment=True,
-                download_name="inventory_analytics.xlsx",
+                download_name="dataset_analytics.xlsx",
             )
 
         except Exception as exc:
@@ -269,7 +275,66 @@ def create_app() -> Flask:
                 BytesIO(pdf_bytes),
                 mimetype="application/pdf",
                 as_attachment=True,
-                download_name="inventory_analytics.pdf",
+                download_name="dataset_analytics.pdf",
+            )
+
+        except Exception as exc:
+            return jsonify(
+                {
+                    "error": f"Export failed: {exc}"
+                }
+            ), 500
+
+    @app.route("/export/csv")
+    def export_csv() -> Any:
+        uploaded_path = get_uploaded_file_path(session)
+
+        if not uploaded_path:
+            return jsonify(
+                {
+                    "error": "Upload a CSV file before requesting exports."
+                }
+            ), 400
+
+        try:
+            df = pd.read_csv(uploaded_path)
+            analytics = compute_analytics(df)
+            csv_bytes = analytics_to_csv(analytics)
+
+            return send_file(
+                BytesIO(csv_bytes),
+                mimetype="text/csv",
+                as_attachment=True,
+                download_name="dataset_analytics.csv",
+            )
+
+        except Exception as exc:
+            return jsonify(
+                {
+                    "error": f"Export failed: {exc}"
+                }
+            ), 500
+
+    @app.route("/export/markdown")
+    def export_markdown() -> Any:
+        uploaded_path = get_uploaded_file_path(session)
+
+        if not uploaded_path:
+            return jsonify(
+                {
+                    "error": "Upload a CSV file before requesting exports."
+                }
+            ), 400
+
+        try:
+            df = pd.read_csv(uploaded_path)
+            analytics = compute_analytics(df)
+            markdown_text = analytics_to_markdown(analytics)
+            return send_file(
+                BytesIO(markdown_text.encode("utf-8")),
+                mimetype="text/markdown",
+                as_attachment=True,
+                download_name="dataset_analytics.md",
             )
 
         except Exception as exc:

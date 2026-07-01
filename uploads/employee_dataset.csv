@@ -1,0 +1,11 @@
+Employee_ID,Employee_Name,Department,Salary,City,Performance,Experience_Years
+E001,Alice,Engineering,95000,New York,Excellent,5
+E002,Bob,Marketing,72000,Chicago,Good,3
+E003,Charlie,Engineering,105000,Seattle,Excellent,7
+E004,Diana,HR,68000,Boston,Average,2
+E005,Ethan,Finance,88000,New York,Good,4
+E006,Fiona,Engineering,99000,Austin,Excellent,6
+E007,George,Sales,61000,Dallas,Average,2
+E008,Hannah,Marketing,76000,Chicago,Good,3
+E009,Ian,Finance,112000,Seattle,Excellent,8
+E010,Julia,HR,70000,Boston,Good,3

@@ -101,9 +101,14 @@
                 </label>
                 <button class="btn btn-primary rounded-pill" type="submit" id="uploadButton">Analyze dataset</button>
               </form>
-              <div class="d-flex gap-2">
-                <button id="downloadExcel" class="btn btn-outline-light btn-sm">Download Excel</button>
-                <button id="downloadPDF" class="btn btn-outline-light btn-sm">Download PDF</button>
+              <div class="d-flex flex-column gap-2 align-items-end">
+                <div id="uploadFeedback" class="text-muted small"></div>
+                <div class="d-flex gap-2 flex-wrap">
+                  <button id="downloadExcel" class="btn btn-outline-light btn-sm">Download Excel</button>
+                  <button id="downloadPDF" class="btn btn-outline-light btn-sm">Download PDF</button>
+                  <button id="downloadCSV" class="btn btn-outline-light btn-sm">Download CSV</button>
+                  <button id="downloadMarkdown" class="btn btn-outline-light btn-sm">Download MD</button>
+                </div>
               </div>
             </div>
           </div>
