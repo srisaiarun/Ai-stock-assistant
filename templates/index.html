@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ERP AI Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <nav class="navbar navbar-expand-lg navbar-dark glass-nav">
+        <div class="container">
+          <a class="navbar-brand fw-bold" href="#">ERP AI Assistant</a>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav ms-auto">
+              <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+              <li class="nav-item"><a class="nav-link" href="#uploadSection">Upload</a></li>
+              <li class="nav-item"><a class="nav-link" href="#chatSection">Chat</a></li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+
+      <header class="hero container py-5">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-7">
+            <span class="badge rounded-pill hero-badge">AI-powered ERP & Supply Chain Copilot</span>
+            <h1 class="display-4 fw-bold mt-3">Turn your operations data into instant business insight.</h1>
+            <p class="lead mt-3 text-muted">
+              Upload inventory and logistics CSV files, analyze trends, and ask supply chain questions in plain English.
+            </p>
+            <div class="d-flex gap-3 flex-wrap mt-4">
+              <a href="#uploadSection" class="btn btn-primary btn-lg rounded-pill">Upload CSV</a>
+              <a href="#chatSection" class="btn btn-outline-light btn-lg rounded-pill">Try the assistant</a>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="hero-card glass-card">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <p class="small text-uppercase text-muted mb-1">Live status</p>
+                  <h5 class="mb-0">Ollama + Flask</h5>
+                </div>
+                <span class="status-pill">Online</span>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-box">
+                  <strong id="heroRows">0</strong>
+                  <span>Rows</span>
+                </div>
+                <div class="stat-box">
+                  <strong id="heroCols">0</strong>
+                  <span>Columns</span>
+                </div>
+                <div class="stat-box">
+                  <strong id="heroModel">gemma3:1b</strong>
+                  <span>Model</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section id="features" class="container py-4">
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="feature-card glass-card h-100">
+              <h5>Smart Uploads</h5>
+              <p>Upload ERP and inventory CSV files with a polished, friction-free experience.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="feature-card glass-card h-100">
+              <h5>Instant Insights</h5>
+              <p>Understand stock health, missing values, and potential risks without writing SQL.</p>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="feature-card glass-card h-100">
+              <h5>Conversational AI</h5>
+              <p>Ask natural-language questions and receive concise, professional recommendations.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="uploadSection" class="container py-5">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="glass-card p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                  <h3 class="h4 mb-1">Upload inventory data</h3>
+                  <p class="text-muted mb-0">Supported format: CSV files only.</p>
+                </div>
+                <span class="status-pill">Upload</span>
+              </div>
+              <form id="uploadForm" class="upload-form">
+                <label class="upload-zone" for="csvFile">
+                  <input type="file" id="csvFile" name="file" accept=".csv" required />
+                  <span class="upload-icon">⬆</span>
+                  <span class="upload-label">Drag and drop or click to select a CSV</span>
+                </label>
+                <button class="btn btn-primary rounded-pill mt-3" type="submit" id="uploadButton">Analyze dataset</button>
+              </form>
+              <div id="uploadFeedback" class="mt-3"></div>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="glass-card p-4">
+              <h3 class="h4 mb-3">Dataset overview</h3>
+              <div id="metaPanel" class="meta-grid">
+                <div class="meta-card">
+                  <span class="meta-label">Rows</span>
+                  <strong id="rowCount">0</strong>
+                </div>
+                <div class="meta-card">
+                  <span class="meta-label">Columns</span>
+                  <strong id="columnCount">0</strong>
+                </div>
+                <div class="meta-card">
+                  <span class="meta-label">File</span>
+                  <strong id="fileName">None</strong>
+                </div>
+              </div>
+              <div id="insightsPanel" class="mt-4"></div>
+              <div id="previewPanel" class="mt-4 overflow-auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="chatSection" class="container py-4 pb-5">
+        <div class="glass-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h3 class="h4 mb-1">Ask the AI assistant</h3>
+              <p class="text-muted mb-0">Examples: stock questions, supplier analysis, reorder suggestions.</p>
+            </div>
+            <span class="status-pill">Live</span>
+          </div>
+          <div id="chatMessages" class="chat-messages">
+            {% if chat_history %}
+              {% for item in chat_history %}
+                <div class="message {{ 'message-user' if item.role == 'user' else 'message-assistant' }}">
+                  <div class="message-bubble">{{ item.content }}</div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="empty-state">
+                <p class="mb-0">Upload a CSV to start asking questions about inventory, suppliers, and replenishment.</p>
+              </div>
+            {% endif %}
+          </div>
+
+          <form id="chatForm" class="mt-4">
+            <div class="input-group chat-input-group">
+              <input id="chatInput" class="form-control" type="text" placeholder="Ask about inventory, suppliers, stock levels..." autocomplete="off" />
+              <button class="btn btn-primary rounded-pill" type="submit" id="chatButton">Send</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+  </body>
+</html>
