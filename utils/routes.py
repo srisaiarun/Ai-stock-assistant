@@ -148,8 +148,27 @@ def create_app() -> Flask:
 
         try:
             filtered = apply_filters(df, filters)
+            import json
+
             analytics = compute_analytics(filtered)
+
+# Check analytics
+            try:
+                json.dumps(analytics, allow_nan=False)
+                print("✅ Analytics JSON is valid")
+            except Exception as e:
+                print("❌ Analytics contains invalid value:", e)
+                raise
+
             visuals = suggest_visualizations(analytics.get("summary", {}))
+
+# Check visualizations
+            try:
+                json.dumps(visuals, allow_nan=False)
+                print("✅ Visualizations JSON is valid")
+            except Exception as e:
+                print("❌ Visualizations contain invalid value:", e)
+                raise
 
             response = jsonify({
                 "success": True,
@@ -158,7 +177,7 @@ def create_app() -> Flask:
                 "columns": int(len(filtered.columns)),
                 "analytics": analytics,
                 "visualizations": visuals,
-            })
+      })
             response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
             return response
 

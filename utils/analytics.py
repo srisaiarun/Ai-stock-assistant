@@ -1,10 +1,46 @@
 from typing import Any, Dict, List
 
 import pandas as pd
+import math
+import numpy as np
 
 
 def _sample_records(df: pd.DataFrame, max_rows: int = 5) -> List[Dict[str, Any]]:
     return df.head(max_rows).to_dict(orient="records")
+
+def clean_json(obj):
+    """
+    Recursively convert pandas/numpy objects into JSON-safe values.
+    """
+
+    if isinstance(obj, dict):
+        return {k: clean_json(v) for k, v in obj.items()}
+
+    if isinstance(obj, list):
+        return [clean_json(v) for v in obj]
+
+    if isinstance(obj, tuple):
+        return tuple(clean_json(v) for v in obj)
+
+    if isinstance(obj, (np.integer,)):
+        return int(obj)
+
+    if isinstance(obj, (np.floating,)):
+        if np.isnan(obj):
+            return None
+        return float(obj)
+
+    if isinstance(obj, float):
+        if math.isnan(obj):
+            return None
+        if math.isinf(obj):
+            return None
+        return obj
+
+    if pd.isna(obj):
+        return None
+
+    return obj
 
 
 def potential_primary_keys(df: pd.DataFrame, threshold: float = 0.95) -> List[str]:
@@ -225,9 +261,10 @@ def compute_analytics(df: pd.DataFrame) -> Dict[str, Any]:
             correlations = None
 
     analytics: Dict[str, Any] = {
-        "summary": summary,
-        "column_stats": column_stats,
-        "correlations": correlations,
+    "summary": summary,
+    "column_stats": column_stats,
+    "correlations": correlations,
     }
-    return analytics
+
+    return clean_json(analytics)
 
